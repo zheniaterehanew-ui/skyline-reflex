@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKYLINE REFLEX — Cloud9 × JetBrains Booth Esports Aim &amp; Reaction Arena</title>
+</head>
+<body>
+  <div class="booth-shell">
+    <header class="hud-bar">
+      <div class="brand-block">
+        <span class="brand-pill">CLOUD9 × JETBRAINS · BOOTH EDITION</span>
+        <strong class="brand-title">SKYLINE REFLEX</strong>
+      </div>
+
+      <div class="hud-stats" aria-live="polite">
+        <div class="hud-cell">
+          <span class="hud-label">SCORE</span>
+          <strong id="hud-score" class="hud-val hud-accent">0</strong>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">TIME</span>
+          <strong id="hud-timer" class="hud-val">45.0s</strong>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">COMBO</span>
+          <strong id="hud-combo" class="hud-val">0 (x1)</strong>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">ACCURACY</span>
+          <strong id="hud-acc" class="hud-val">100%</strong>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button type="button" id="btn-mute" class="btn-hud">SFX: ON</button>
+        <button type="button" id="btn-fullscreen" class="btn-hud">KIOSK</button>
+        <button type="button" id="btn-operator" class="btn-hud" title="Booth Operator Controls (Ctrl+Shift+B)">BOOTH</button>
+      </div>
+    </header>
+
+    <div class="phase-strip">
+      <span id="hud-phase" class="phase-badge">PHASE 1 · GRID FLICK</span>
+      <span id="hud-phase-sub" class="phase-sub">Snap onto cyan cores — center hits earn +150 Bullseye</span>
+    </div>
+
+    <main class="arena-wrap">
+      <canvas id="arena-canvas" aria-label="Skyline Reflex aiming arena"></canvas>
+
+      <!-- ATTRACT / START OVERLAY -->
+      <section id="overlay-attract" class="overlay-card" aria-labelledby="attract-title">
+        <div class="attract-grid">
+          <div class="attract-left">
+            <span class="eyebrow">ZERO-TUTORIAL ESPORTS BOOTH CHALLENGE</span>
+            <h1 id="attract-title">SKYLINE <span>REFLEX</span></h1>
+            <p class="hero-copy">Test your pro flick accuracy, reaction time, and decoy discipline in 45 seconds. Built for offline Cloud9 event booths with instant player reset and live local leaderboards.</p>
+
+            <div class="legend-grid">
+              <div class="legend-item">
+                <span class="dot dot-cyan"></span>
+                <div><strong>Cyan Core</strong><small>Hit center for +150 Bullseye</small></div>
+              </div>
+              <div class="legend-item">
+                <span class="dot dot-orange"></span>
+                <div><strong>Jet-Boost Orb</strong><small>Fast bonus target (+240 × combo)</small></div>
+              </div>
+              <div class="legend-item">
+                <span class="dot dot-red">✕</span>
+                <div><strong>Flash Decoy</strong><small>DO NOT SHOOT (−300 &amp; combo break)</small></div>
+              </div>
+            </div>
+
+            <div class="duration-row">
+              <span class="muted">Booth Session:</span>
+              <button type="button" class="btn-pill" data-duration="30">30s Blitz</button>
+              <button type="button" class="btn-pill active" data-duration="45">45s Booth</button>
+              <button type="button" class="btn-pill" data-duration="60">60s Pro Drill</button>
+            </div>
+
+            <button type="button" id="btn-play-start" class="btn-cta">CLICK TO PLAY · START DRILL</button>
+          </div>
+
+          <aside class="attract-right">
+            <h2>LIVE BOOTH LEADERBOARD <span class="offline-tag">OFFLINE READY</span></h2>
+            <ol id="attract-leaderboard" class="lb-list"></ol>
+          </aside>
+        </div>
+      </section>
+
+      <!-- COUNTDOWN OVERLAY -->
+      <section id="overlay-countdown" class="overlay-countdown" hidden>
+        <div class="countdown-ring">
+          <span class="countdown-label">GET READY · HANDS ON MOUSE</span>
+          <strong id="countdown-num">3</strong>
+        </div>
+      </section>
+
+      <!-- RESULTS / PRO SKILL CARD OVERLAY -->
+      <section id="overlay-results" class="overlay-card" hidden aria-labelledby="results-title">
+        <div class="results-grid">
+          <div class="results-left">
+            <div class="results-header">
+              <div>
+                <span class="eyebrow">RUN COMPLETE · PRO TELEMETRY</span>
+                <h2 id="results-title">FINAL SCORE: <span id="res-score">0</span></h2>
+              </div>
+              <span id="res-rank" class="rank-badge">BOOTH ROOKIE</span>
+            </div>
+            <p id="res-tagline" class="muted"></p>
+
+            <div class="telemetry-row">
+              <div class="telemetry-stats">
+                <div class="t-card"><span>ACCURACY</span><strong id="res-acc">0%</strong></div>
+                <div class="t-card"><span>AVG REACTION</span><strong id="res-reaction">—</strong></div>
+                <div class="t-card"><span>BEST FLICK</span><strong id="res-best">—</strong></div>
+                <div class="t-card"><span>PEAK COMBO</span><strong id="res-combo">0</strong></div>
+                <div class="t-card"><span>BULLSEYE RATE</span><strong id="res-bullseye">0%</strong></div>
+                <div class="t-card"><span>PACE</span><strong id="res-kpm">0/m</strong></div>
+              </div>
+              <div class="heatmap-box">
+                <canvas id="shot-heatmap" width="164" height="164" aria-label="Shot precision heatmap"></canvas>
+                <span class="heatmap-caption">Shot Precision Map</span>
+              </div>
+            </div>
+
+            <form id="save-score-form" class="save-form">
+              <input id="player-tag-input" type="text" maxlength="10" placeholder="ENTER TAG (e.g. C9ACE)" autocomplete="off" required>
+              <button type="submit" class="btn-cta-sm">LOCK IN SCORE</button>
+            </form>
+            <p id="save-score-status" class="save-status" role="status"></p>
+
+            <div class="results-actions">
+              <button type="button" id="btn-play-again" class="btn-cta">NEXT PLAYER · PLAY AGAIN</button>
+              <button type="button" id="btn-back-attract" class="btn-outline">ATTRACT SCREEN</button>
+              <span id="idle-reset-hint" class="idle-hint"></span>
+            </div>
+          </div>
+
+          <aside class="results-right">
+            <h2>BOOTH TOP SCORES</h2>
+            <ol id="results-leaderboard" class="lb-list"></ol>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOOTH OPERATOR DRAWER -->
+    <aside id="operator-drawer" class="operator-drawer" hidden aria-label="Booth operator settings">
+      <div class="op-head">
+        <strong>Booth Operator Panel</strong>
+        <button type="button" id="btn-op-close" class="btn-hud">✕</button>
+      </div>
+      <label class="op-field">
+        Session Duration
+        <select id="op-duration">
+          <option value="30">30 seconds (High-volume line)</option>
+          <option value="45" selected>45 seconds (Standard booth)</option>
+          <option value="60">60 seconds (Pro competition)</option>
+        </select>
+      </label>
+      <div class="op-actions">
+        <button type="button" id="btn-op-export" class="btn-outline">Export Leaderboard CSV</button>
+        <button type="button" id="btn-op-reset-seed" class="btn-outline">Reset Demo Seeds</button>
+        <button type="button" id="btn-op-clear" class="btn-danger">Clear All Scores</button>
+      </div>
+      <p class="op-note">Shortcut: <code>Ctrl+Shift+B</code> toggles this panel. Press <code>Esc</code> during a run to reset cleanly for the next visitor. 100% offline capable.</p>
+    </aside>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

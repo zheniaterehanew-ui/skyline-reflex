@@ -1,0 +1,19 @@
+{
+  "name": "skyline-reflex",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Skyline Reflex — Booth-ready esports aim, flick & reaction mini-game for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}
